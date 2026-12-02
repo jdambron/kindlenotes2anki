@@ -40,6 +40,6 @@ mod tests {
         let mut buf = Vec::new();
         let count = write_csv(&[], &mut buf).unwrap();
         assert_eq!(count, 0);
-        assert!(buf.is_empty());
+        assert_eq!(buf, [] as [u8; 0]);
     }
 }
