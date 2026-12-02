@@ -37,7 +37,7 @@ jobs:
         with:
           components: clippy
       - name: Run clippy
-        run: cargo clippy -- -D clippy::all -D clippy::pedantic -D warnings
+        run: cargo clippy --all-targets --locked -- -D clippy::all -D clippy::pedantic -D warnings
 
   deny:
     name: cargo-deny
@@ -60,4 +60,4 @@ jobs:
         run: brew untap aws/tap 2>/dev/null || true
       - uses: actions-rust-lang/setup-rust-toolchain@v2
       - name: Run tests
-        run: cargo test
+        run: cargo test --locked

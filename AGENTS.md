@@ -8,9 +8,11 @@ CI (`.github/workflows/ci.yml`) is the source of truth:
 
 ```
 cargo fmt --all -- --check
-cargo clippy -- -D clippy::all -D clippy::pedantic -D warnings
-cargo test
+cargo clippy --all-targets --locked -- -D clippy::all -D clippy::pedantic -D warnings
+cargo test --locked
 ```
+
+`--all-targets` matters: tests live in `#[cfg(test)]` modules, which plain `cargo clippy` never compiles, so test code would go unlinted.
 
 After dependency changes: `cargo deny check`.
 
