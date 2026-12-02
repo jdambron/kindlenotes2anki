@@ -32,7 +32,7 @@ jobs:
             bin: kindlenotes2anki
             asset: kindlenotes2anki-armv7-unknown-linux-gnueabihf
           - target: aarch64-apple-darwin
-            os: macos-latest
+            os: macos-15
             bin: kindlenotes2anki
             asset: kindlenotes2anki-aarch64-apple-darwin
           - target: x86_64-pc-windows-msvc
