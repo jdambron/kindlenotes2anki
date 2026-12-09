@@ -32,15 +32,9 @@ jobs:
             bin: kindlenotes2anki
             asset: kindlenotes2anki-armv7-unknown-linux-gnueabihf
           - target: aarch64-apple-darwin
-            os: ubuntu-latest
+            os: macos-15
             bin: kindlenotes2anki
             asset: kindlenotes2anki-aarch64-apple-darwin
-            zig: true
-          - target: x86_64-apple-darwin
-            os: ubuntu-latest
-            bin: kindlenotes2anki
-            asset: kindlenotes2anki-x86_64-apple-darwin
-            zig: true
           - target: x86_64-pc-windows-msvc
             os: windows-latest
             bin: kindlenotes2anki.exe
@@ -48,17 +42,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Apple targets are cross-compiled from Linux: no macOS runner needed, and
-      # zig ships the libSystem stubs so no Xcode SDK is required either.
-      - uses: mlugg/setup-zig@v2
-        if: matrix.zig
-        with:
-          version: 0.15.1
-
-      - uses: taiki-e/install-action@v2
-        if: matrix.zig
-        with:
-          tool: cargo-zigbuild
+      # GitHub macOS runners ship aws/tap without trust; brew warns on every use
+      - name: Remove untrusted Homebrew taps
+        if: runner.os == 'macOS'
+        run: brew untap aws/tap 2>/dev/null || true
 
       - name: Install Linux cross-compilation tools
         if: runner.os == 'Linux'
@@ -83,12 +70,7 @@ jobs:
           rustflags: ""
 
       - name: Build
-        if: ${{ !matrix.zig }}
         run: cargo build --release --target ${{ matrix.target }}
-
-      - name: Build (cross)
-        if: matrix.zig
-        run: cargo zigbuild --release --locked --target ${{ matrix.target }}
 
       # Binaries are already stripped via profile.release in Cargo.toml
       - name: Stage artifact
