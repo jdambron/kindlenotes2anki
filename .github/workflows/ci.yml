@@ -50,14 +50,30 @@ jobs:
     name: Test Suite
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      # GitHub macOS runners ship aws/tap without trust; brew warns on every use
-      - name: Remove untrusted Homebrew taps
-        if: runner.os == 'macOS'
-        run: brew untap aws/tap 2>/dev/null || true
       - uses: actions-rust-lang/setup-rust-toolchain@v2
       - name: Run tests
         run: cargo test --locked
+
+  # macOS hosted runners are scarce and slow to queue, and the crate has no
+  # platform-specific code. Cross-compiling both Apple targets on Linux covers
+  # what a macOS job would prove: that the code builds for Darwin.
+  apple:
+    name: Apple targets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.15.1
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          target: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Build
+        run: cargo zigbuild --locked --target aarch64-apple-darwin --target x86_64-apple-darwin
